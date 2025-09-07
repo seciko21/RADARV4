@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  # Servicio de la aplicación web (velocimetro-radar)
+  app:
+    build: .
+    container_name: radar-app
+    ports:
+      - "8084:5000"
+    volumes:
+      - .:/app
+    environment:
+      - POSTGRES_USER=admin
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=radar_db
+    depends_on:
+      - db
+    restart: always
+
+  # Servicio de la base de datos PostgreSQL
+  db:
+    image: postgres:13
+    container_name: radar-db
+    environment:
+      - POSTGRES_USER=admin
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=radar_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: always
+
+  # Servicio de pgAdmin
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: radar-pgadmin
+    ports:
+      - "5050:80"
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=admin@radar.com
+      - PGADMIN_DEFAULT_PASSWORD=password
+    depends_on:
+      - db
+    restart: always
+
+volumes:
+  postgres_data:
