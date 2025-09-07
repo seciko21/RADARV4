@@ -10,33 +10,29 @@
             margin: 0;
             background-color: #f0f0f0;
             color: #333;
-            /* Contenedor principal para la división */
             display: flex;
             height: 100vh;
         }
 
-        .left-panel {
-            flex: 1; /* Ocupa la mitad del espacio */
+        .left-panel, .right-panel {
+            flex: 1;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             padding: 20px;
+        }
+
+        .left-panel {
             background-color: #fff;
             box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
         }
 
         .right-panel {
-            flex: 1; /* Ocupa la otra mitad del espacio */
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
             background-color: #e8f5e9;
         }
 
-        h1 {
+        h1, h2 {
             color: #4CAF50;
             margin-bottom: 20px;
         }
@@ -69,6 +65,7 @@
             font-size: 1.5em;
             text-align: center;
             color: #666;
+            margin-bottom: 30px;
         }
         
         .direction {
@@ -76,6 +73,31 @@
             margin-top: 10px;
             font-style: italic;
             color: #666;
+        }
+
+        .video-feed {
+            border: 2px solid #3F51B5;
+            width: 15cm;
+            height: 12cm;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            background-color: #000;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .video-feed img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .video-feed .placeholder-text {
+            color: #fff;
+            font-size: 1.2em;
+            text-align: center;
+            padding: 10px;
         }
     </style>
 </head>
@@ -94,6 +116,12 @@
             <p><strong>Dirección:</strong> <span id="direction"></span></p>
             <p><strong>Última detección:</strong> <span id="last_detection">N/A</span></p>
         </div>
+
+        <h2>Vista en vivo de la cámara</h2>
+        <div class="video-feed">
+            <img src="/video_feed" alt="Stream de la cámara" onerror="this.onerror=null;this.src='';this.nextElementSibling.style.display='block';">
+            <div class="placeholder-text" style="display:none;">Cargando stream... Si no aparece, verifica la conexión y la URL en el servidor.</div>
+        </div>
     </div>
 
     <script>
@@ -103,7 +131,6 @@
                 .then(data => {
                     document.getElementById('speed').textContent = data.speed;
                     document.getElementById('last_detection').textContent = new Date().toLocaleTimeString();
-
                     if (data.direction === 'entrante') {
                         document.getElementById('direction').textContent = 'Vehículo entrante ➡️';
                     } else if (data.direction === 'saliente') {
@@ -119,7 +146,6 @@
                     document.getElementById('last_detection').textContent = 'Error';
                 });
         }
-
         setInterval(updateSpeed, 1000);
         updateSpeed();
     </script>
