@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Velocímetro Radar</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background-color: #f0f0f0;
+            color: #333;
+            /* Contenedor principal para la división */
+            display: flex;
+            height: 100vh;
+        }
+
+        .left-panel {
+            flex: 1; /* Ocupa la mitad del espacio */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background-color: #fff;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .right-panel {
+            flex: 1; /* Ocupa la otra mitad del espacio */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background-color: #e8f5e9;
+        }
+
+        h1 {
+            color: #4CAF50;
+            margin-bottom: 20px;
+        }
+
+        .speed-box {
+            width: 10cm;
+            height: 10cm;
+            border: 5px solid #4CAF50;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-size: 3em;
+            font-weight: bold;
+            color: #4CAF50;
+            background-color: #fff;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .speed-value {
+            font-size: 2em;
+        }
+
+        .kmh {
+            font-size: 0.5em;
+        }
+
+        .vehicle-info {
+            font-size: 1.5em;
+            text-align: center;
+            color: #666;
+        }
+        
+        .direction {
+            font-size: 1.2em;
+            margin-top: 10px;
+            font-style: italic;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="left-panel">
+        <h1>Velocidad Detectada</h1>
+        <div class="speed-box">
+            <span class="speed-value" id="speed">N/A</span>
+            <span class="kmh">km/h</span>
+        </div>
+    </div>
+
+    <div class="right-panel">
+        <h1>Información del Vehículo</h1>
+        <div class="vehicle-info">
+            <p><strong>Dirección:</strong> <span id="direction"></span></p>
+            <p><strong>Última detección:</strong> <span id="last_detection">N/A</span></p>
+        </div>
+    </div>
+
+    <script>
+        function updateSpeed() {
+            fetch('/speed_data')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('speed').textContent = data.speed;
+                    document.getElementById('last_detection').textContent = new Date().toLocaleTimeString();
+
+                    if (data.direction === 'entrante') {
+                        document.getElementById('direction').textContent = 'Vehículo entrante ➡️';
+                    } else if (data.direction === 'saliente') {
+                        document.getElementById('direction').textContent = 'Vehículo saliente ⬅️';
+                    } else {
+                        document.getElementById('direction').textContent = 'No detectado';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error al obtener los datos de velocidad:', error);
+                    document.getElementById('speed').textContent = 'Error';
+                    document.getElementById('direction').textContent = 'Error';
+                    document.getElementById('last_detection').textContent = 'Error';
+                });
+        }
+
+        setInterval(updateSpeed, 1000);
+        updateSpeed();
+    </script>
+</body>
+</html>
